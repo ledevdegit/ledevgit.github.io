@@ -31,6 +31,9 @@ window.GTA = window.GTA || {};
     piles: [],
     invPiles: 0,
     player: null,
+    parked: [],
+    myCar: null,
+    muted: false,
     traffic: [],
     trams: [],
     peds: [],
@@ -98,8 +101,8 @@ window.GTA = window.GTA || {};
     S.stars = clamp(S.stars + L.etoiles, 0, 6);
     S.lastCrime = GTA.now();
     S.lawPopup = { titre: L.titre, texte: L.texte, ref: L.ref, amende: L.amende, t: GTA.now() };
-    GTA.beep(180, 0.25, 'square', 0.08);
-    setTimeout(() => GTA.beep(120, 0.3, 'square', 0.08), 140);
+    GTA.beep(180, 0.25, 'square', 0.05);
+    setTimeout(() => GTA.beep(120, 0.3, 'square', 0.05), 140);
     toast('Infraction : ' + L.titre + ' (+' + L.etoiles + '\u2605)', '#ff9d9d');
     GTA.updateHUD();
   }
@@ -115,25 +118,33 @@ window.GTA = window.GTA || {};
 
   GTA.Sound = {
     ac: null,
+    master: null,
     sirenTimer: null,
     init() {
       if (this.ac) return;
-      try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; }
+      try {
+        this.ac = new (window.AudioContext || window.webkitAudioContext)();
+        this.master = this.ac.createGain();
+        this.master.gain.value = 0.45;
+        this.master.connect(this.ac.destination);
+      } catch (e) { this.ac = null; }
     },
     beep(freq, dur, type, vol) {
-      if (!this.ac) return;
+      if (!this.ac || S.muted) return;
       const o = this.ac.createOscillator(), g = this.ac.createGain();
+      const now = this.ac.currentTime;
       o.type = type || 'sine';
       o.frequency.value = freq;
-      g.gain.value = vol || 0.05;
-      o.connect(g); g.connect(this.ac.destination);
-      o.start();
-      o.stop(this.ac.currentTime + dur);
+      g.gain.setValueAtTime(Math.max(0.0002, vol || 0.05), now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(this.master || this.ac.destination);
+      o.start(now);
+      o.stop(now + dur + 0.03);
     },
     setSiren(on) {
       if (on && !this.sirenTimer) {
         let hi = false;
-        this.sirenTimer = setInterval(() => { this.beep(hi ? 960 : 660, 0.28, 'sawtooth', 0.03); hi = !hi; }, 300);
+        this.sirenTimer = setInterval(() => { this.beep(hi ? 960 : 660, 0.3, 'sawtooth', 0.015); hi = !hi; }, 450);
       } else if (!on && this.sirenTimer) {
         clearInterval(this.sirenTimer);
         this.sirenTimer = null;
@@ -141,7 +152,7 @@ window.GTA = window.GTA || {};
     }
   };
   GTA.beep = function (f, d, t, v) { GTA.Sound.beep(f, d, t, v); };
-  GTA.crashSound = function () { GTA.beep(70, 0.18, 'square', 0.12); GTA.beep(45, 0.25, 'sawtooth', 0.1); };
+  GTA.crashSound = function () { GTA.beep(70, 0.18, 'square', 0.06); GTA.beep(45, 0.25, 'sawtooth', 0.05); };
 
   function makeVehicle(type, x, y, ang) {
     return { type: type, x: x, y: y, ang: ang, speed: 0, w: GTA.VEHICLE[type].w, l: GTA.VEHICLE[type].l, color: type === 'tpg' ? '#f5a800' : type === 'police' ? '#1e50c8' : pick(CAR_COLORS), wrecked: false, tpgLine: type === 'tpg' ? pick(['V', '1', '3', '8', 'J']) : null };
@@ -170,6 +181,31 @@ window.GTA = window.GTA || {};
       v.edge = e; v.dir = dir; v.t = t; v.speed = rand(4, 10);
       S.traffic.push(v);
     }
+  };
+
+  GTA.spawnPlayerCar = function () {
+    S.parked = [];
+    const e = GTA.nearestEdgeTo(S.player.x, S.player.y);
+    let px = S.player.x + 4, py = S.player.y + 4, ang = 0;
+    if (e) {
+      let bd = Infinity;
+      for (let i = 1; i < e.pts.length; i++) {
+        const a = e.pts[i - 1], b = e.pts[i];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const ll = dx * dx + dy * dy || 1;
+        const f = Math.max(0, Math.min(1, ((S.player.x - a.x) * dx + (S.player.y - a.y) * dy) / ll));
+        const cx = a.x + dx * f, cy = a.y + dy * f;
+        const d = Math.hypot(S.player.x - cx, S.player.y - cy);
+        if (d < bd) { bd = d; px = cx; py = cy; ang = Math.atan2(dy, dx); }
+      }
+      const laneOff = e.w * 0.25;
+      px += Math.sin(ang) * laneOff;
+      py += -Math.cos(ang) * laneOff;
+    }
+    const v = makeVehicle('car', px, py, ang);
+    v.parked = true; v.speed = 0;
+    S.parked.push(v);
+    S.myCar = v;
   };
 
   function edgeFor(route, i) {
@@ -466,6 +502,7 @@ window.GTA = window.GTA || {};
   GTA.nearestVehicle = function (pl, maxD) {
     let best = null, bd = maxD;
     for (const v of S.traffic) { const d = dist(v, pl); if (d < bd) { bd = d; best = { v: v, list: S.traffic }; } }
+    for (const v of S.parked) { const d = dist(v, pl); if (d < bd) { bd = d; best = { v: v, list: S.parked }; } }
     for (const v of S.trams) { const d = dist(v, pl); if (d < bd) { bd = d; best = { v: v, list: S.trams }; } }
     for (const v of S.police) { const d = dist(v, pl); if (d < bd) { bd = d; best = { v: v, list: S.police }; } }
     return best;
@@ -498,7 +535,8 @@ window.GTA = window.GTA || {};
     S.player.x = v.x + Math.cos(v.ang + Math.PI / 2) * 3;
     S.player.y = v.y + Math.sin(v.ang + Math.PI / 2) * 3;
     S.player.ang = v.ang;
-    if (v.type === 'police') { S.police.push(v); toast('Tu as vol\u00e9 une voiture de police. Audacieux.', '#ff9d9d'); }
+    if (v === S.myCar) S.parked.push(v);
+    else if (v.type === 'police') { S.police.push(v); toast('Tu as vol\u00e9 une voiture de police. Audacieux.', '#ff9d9d'); }
     else if (v.type === 'tpg' || v.type === 'tram') S.trams.push(v);
     else S.traffic.push(v);
     S.player.vehicle = null;

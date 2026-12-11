@@ -234,6 +234,7 @@ window.GTA = window.GTA || {};
       }
     }
     for (const v of S.police) dot(v.x, v.y, '#2a6aff', 2);
+    if (S.myCar && S.player.mode === 'foot') dot(S.myCar.x, S.myCar.y, '#7fdbff', 2.5);
     dot(S.player.x, S.player.y, '#ffd400', 3.5);
   }
 
@@ -355,6 +356,7 @@ window.GTA = window.GTA || {};
     }
 
     for (const v of S.traffic) drawVehicle(v, sx(v.x), sy(v.y), sc, false);
+    for (const v of S.parked) drawVehicle(v, sx(v.x), sy(v.y), sc, false);
     for (const v of S.trams) drawVehicle(v, sx(v.x), sy(v.y), sc, false);
     for (const v of S.police) drawVehicle(v, sx(v.x), sy(v.y), sc, true);
     if (S.player.mode === 'car') drawVehicle(S.player.vehicle, sx(S.player.vehicle.x), sy(S.player.vehicle.y), sc, false);
@@ -365,6 +367,16 @@ window.GTA = window.GTA || {};
       ctx.beginPath();
       ctx.arc(sx(S.player.x), sy(S.player.y), Math.max(3, 1.5 * sc), 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
+      if (S.myCar) {
+        const m = S.myCar;
+        const mx = sx(m.x), my = sy(m.y);
+        if (mx > -40 && mx < W + 40 && my > -40 && my < H + 40) {
+          ctx.fillStyle = '#ffd400';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('\u25bc TA VOITURE', mx, my - 14);
+        }
+      }
     }
 
     if (S.mission) drawMissionMarkers(sx, sy, sc);
@@ -433,6 +445,10 @@ window.GTA = window.GTA || {};
       else if (k === 'k') GTA.washCar();
       else if (k === 'j') GTA.randomLaw();
       else if (k === 'c') GTA.cycleLayer();
+      else if (k === 'm') {
+        S.muted = !S.muted;
+        GTA.toast(S.muted ? '\ud83d\udd07 Son coup\u00e9 (M)' : '\ud83d\udd0a Son activ\u00e9 (M)');
+      }
       else if (k === 'n') { if (!S.mission) GTA.startMission(); else GTA.toast('Termine d\u2019abord ta mission !'); }
     });
     window.addEventListener('keyup', (e) => {
@@ -459,12 +475,14 @@ window.GTA = window.GTA || {};
     S.player = { x: start.x, y: start.y, ang: 0, mode: 'foot', speed: 0, vehicle: null };
     S.cam.x = S.player.x; S.cam.y = S.player.y;
     GTA.spawnTraffic();
+    GTA.spawnPlayerCar();
     GTA.spawnTPG();
     GTA.spawnPeds();
     buildStaticMap();
     resize();
     bindInput();
     GTA.updateHUD();
+    GTA.toast('\ud83d\ude97 Ta voiture t\u2019attend juste \u00e0 c\u00f4t\u00e9 \u2014 E pour monter', '#9fd8ff');
     requestAnimationFrame(frame);
     loadLive();
   }
@@ -496,6 +514,7 @@ window.GTA = window.GTA || {};
       const start = GTA.toWorld(6.1447, 46.1980);
       S.player.x = start.x; S.player.y = start.y;
       GTA.spawnTraffic();
+      GTA.spawnPlayerCar();
       GTA.spawnTPG();
       GTA.spawnPeds();
       buildStaticMap();
