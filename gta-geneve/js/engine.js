@@ -11,6 +11,7 @@ window.GTA = window.GTA || {};
   const S = {
     graph: null,
     pois: [],
+    buildings: [],
     paused: false,
     chf: 350,
     stars: 0,

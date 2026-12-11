@@ -413,7 +413,10 @@ window.GTA = window.GTA || {};
     const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
     lastT = t;
     if (!S.paused && S.player) update(dt);
-    if (S.player) draw();
+    if (S.player) {
+      if (GTA.Three3D && GTA.Three3D.enabled && GTA.Three3D.ready) GTA.Three3D.render(dt);
+      else draw();
+    }
     requestAnimationFrame(frame);
   }
 
@@ -445,6 +448,7 @@ window.GTA = window.GTA || {};
       else if (k === 'k') GTA.washCar();
       else if (k === 'j') GTA.randomLaw();
       else if (k === 'c') GTA.cycleLayer();
+      else if (k === 'v' && GTA.Three3D) GTA.Three3D.toggle();
       else if (k === 'm') {
         S.muted = !S.muted;
         GTA.toast(S.muted ? '\ud83d\udd07 Son coup\u00e9 (M)' : '\ud83d\udd0a Son activ\u00e9 (M)');
@@ -502,6 +506,7 @@ window.GTA = window.GTA || {};
       const bakedExtras = GTA.BAKED.pois.filter(p => ['decheterie', 'animalerie', 'piscine', 'gare', 'landmark'].indexOf(p.type) >= 0).map(p => Object.assign({}, p));
       const live = data.pois.filter(p => keepTypes.indexOf(p.type) >= 0);
       S.pois = live.length > 8 ? live.concat(bakedExtras) : GTA.BAKED.pois.map(p => Object.assign({}, p));
+      S.buildings = (data.buildings && data.buildings.length) ? data.buildings : [];
       for (const tl of GTA.BAKED.tpgLines) {
         tl._world = tl.nodes.map(id => {
           const bn = GTA.BAKED.nodes[id];
@@ -529,6 +534,9 @@ window.GTA = window.GTA || {};
       if (!S.mission) GTA.startMission();
     }
   }
+
+  GTA._drawMini = drawMini;
+  GTA._drawLawPopup = drawLawPopup;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
