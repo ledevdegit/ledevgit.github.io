@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Theft Autre : Genève</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div class="hud-block" id="hud-left">
+    <div id="chf">CHF 350</div>
+    <div id="stars">☆☆☆☆☆☆</div>
+    <div id="clock">jeudi 10:00</div>
+    <div id="hp">PV 100</div>
+  </div>
+  <div class="hud-block" id="mission">Mission libre</div>
+  <div class="hud-block" id="controls">
+    ZQSD/WASD bouler · E/F entrer-sortir · N mission · H klaxon · L jeter · K laver · J infraction douteuse · C fond de plan · P pause · molette zoom
+  </div>
+</div>
+
+<canvas id="minimap" width="180" height="180"></canvas>
+
+<div id="law"></div>
+<div id="toasts"></div>
+<div id="loading"></div>
+<div id="overlay" style="display:none"></div>
+<div id="attrib">Données : © OpenStreetMap contributors (ODbL) via overpass.osm.ch · fonds swisstopo · orthophoto SITG / État de Genève · TPG, Migros et amendes d'ordre représentés avec humour</div>
+
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/gameplay.js"></script>
+<script src="js/renderer.js"></script>
+</body>
+</html>
