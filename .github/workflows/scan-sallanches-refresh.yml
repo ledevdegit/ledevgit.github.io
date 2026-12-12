@@ -1,0 +1,47 @@
+name: Scan'Sallanches — maj des données
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # temps réel : retards trains (GTFS-RT) + MontenVélo
+    - cron: "20 4 * * *"    # reconstruction complète quotidienne des horaires (GTFS statiques)
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Reconstruction complète (horaires GTFS statiques)"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "scan-sallanches/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan-sallanches-data
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Reconstruction complète (horaires + temps réel)
+        if: ${{ inputs.full == true || github.event_name == 'push' || github.event.schedule == '20 4 * * *' }}
+        run: python scan-sallanches/scripts/build_data.py --refresh
+
+      - name: Temps réel uniquement (retards + MontenVélo)
+        if: ${{ !(inputs.full == true || github.event_name == 'push' || github.event.schedule == '20 4 * * *') }}
+        run: python scan-sallanches/scripts/build_data.py --mode=rt
+
+      - name: Commit des données
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scan-sallanches/data
+          git diff --cached --quiet || (git commit -m "Scan'Sallanches : maj des données ($(date -u +%H:%M UTC))" && git push)
