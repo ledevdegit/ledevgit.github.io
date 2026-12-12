@@ -20,10 +20,15 @@ function fetchJSON(url) {
   });
 }
 
+function tzOffsetMs(epochMs) {
+  const s = new Date(epochMs).toLocaleString("sv-SE", { timeZone: TZ, hour12: false });
+  return new Date(s.replace(" ", "T") + "+00:00").getTime() - epochMs;
+}
+
 function parisNow() {
   const d = new Date();
   const s = d.toLocaleString("sv-SE", { timeZone: TZ, hour12: false });
-  return new Date(s.replace(" ", "T") + "+01:00").getTime();
+  return new Date(s.replace(" ", "T") + "+00:00").getTime() - tzOffsetMs(d.getTime());
 }
 
 function fmtTime(ts) {
@@ -37,8 +42,8 @@ function fmtDay(ts) {
 function parisDayStart(offset) {
   const now = new Date();
   const parts = new Intl.DateTimeFormat("fr-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  const base = new Date(parts + "T00:00:00+01:00").getTime();
-  return base + offset * 86400000;
+  const noon = Date.parse(parts + "T12:00:00Z");
+  return Date.parse(parts + "T00:00:00Z") - tzOffsetMs(noon) + offset * 86400000;
 }
 
 function minutesBetween(a, b) {
@@ -261,6 +266,7 @@ function renderVelos() {
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+  if (window.scanMap) window.scanMap.onTab(name);
 }
 
 async function loadStatic() {

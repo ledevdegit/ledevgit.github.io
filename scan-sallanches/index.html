@@ -7,6 +7,7 @@
 <meta name="description" content="Prochains trains (TER & Léman Express), horaires de bus Cars Région et disponibilité des MontenVélos à Sallanches.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 </head>
 <body>
 <header>
@@ -18,14 +19,37 @@
     <div class="updated" id="updated">…</div>
   </div>
   <nav class="wrap tabs" role="tablist">
-    <button class="tab active" data-tab="trains" role="tab">🚆 Trains</button>
+    <button class="tab active" data-tab="carte" role="tab">🗺️ Carte 3D</button>
+    <button class="tab" data-tab="trains" role="tab">🚆 Trains</button>
     <button class="tab" data-tab="bus" role="tab">🚌 Bus</button>
     <button class="tab" data-tab="velos" role="tab">🚲 MontenVélo</button>
   </nav>
 </header>
 
 <main class="wrap">
-  <section id="tab-trains" class="panel active">
+  <section id="tab-carte" class="panel active">
+    <div id="map-wrap">
+      <div id="map"></div>
+      <div class="map-ui">
+        <div class="ui-card" id="map-controls">
+          <div class="ctl-row">
+            <span class="ctl-l">Vitesse</span>
+            <button class="mini active" data-speed="1">×1</button>
+            <button class="mini" data-speed="5">×5</button>
+            <button class="mini" data-speed="30">×30</button>
+          </div>
+          <div class="ctl-row">
+            <button class="mini active" id="tg-trains">🚆 Trains</button>
+            <button class="mini active" id="tg-bus">🚌 Bus</button>
+          </div>
+        </div>
+        <div class="ui-note">Trains : horaires ajustés en temps réel quand disponibles · Bus : positions théoriques (horaires). Cliquez sur un véhicule pour le suivre ou passer en vue cabine.</div>
+      </div>
+      <div class="veh-info hidden" id="veh-info"></div>
+    </div>
+  </section>
+
+  <section id="tab-trains" class="panel">
     <div class="station-pills" id="station-pills"></div>
     <div class="day-pills" id="day-pills"></div>
     <div class="cols">
@@ -65,6 +89,8 @@
   </div>
 </footer>
 
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/map.js"></script>
 </body>
 </html>
