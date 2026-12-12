@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan'Sallanches — Trains, bus &amp; MontenVélo en direct</title>
+<meta name="description" content="Prochains trains (TER & Léman Express), horaires de bus Cars Région et disponibilité des MontenVélos à Sallanches.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div>
+      <h1>Scan'<span>Sallanches</span></h1>
+      <p class="sub">Trains &amp; Léman Express · Bus Cars Région · MontenVélo</p>
+    </div>
+    <div class="updated" id="updated">…</div>
+  </div>
+  <nav class="wrap tabs" role="tablist">
+    <button class="tab active" data-tab="trains" role="tab">🚆 Trains</button>
+    <button class="tab" data-tab="bus" role="tab">🚌 Bus</button>
+    <button class="tab" data-tab="velos" role="tab">🚲 MontenVélo</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="tab-trains" class="panel active">
+    <div class="station-pills" id="station-pills"></div>
+    <div class="day-pills" id="day-pills"></div>
+    <div class="cols">
+      <div class="board">
+        <h2>Départs <span class="dot dep-dot"></span></h2>
+        <ul id="dep-list" class="board-list"></ul>
+      </div>
+      <div class="board">
+        <h2>Arrivées <span class="dot arr-dot"></span></h2>
+        <ul id="arr-list" class="board-list"></ul>
+      </div>
+    </div>
+    <p class="note">Tous les trains et cars qui arrivent et qui partent dans la journée. Retards en temps réel (SNCF GTFS-RT, 60 min à venir). Les cars de substitution (« CTE ») sont affichés comme les trains.</p>
+  </section>
+
+  <section id="tab-bus" class="panel">
+    <div class="board full">
+      <h2>Arrêts de bus à Sallanches <span class="small">— Cars Région Haute-Savoie</span></h2>
+      <div id="bus-list"></div>
+    </div>
+    <p class="note">Horaires Cars Région (lignes Y81 à Y86 et navettes). Le transport à la demande <strong>Montenbus</strong> et les skibus ne sont pas publiés en données ouvertes : <a href="https://www.montenbus.fr" target="_blank" rel="noopener">montenbus.fr</a>.</p>
+  </section>
+
+  <section id="tab-velos" class="panel">
+    <div class="chips" id="velo-chips"></div>
+    <div class="board full">
+      <h2>Stations MontenVélo <span class="small">— vélos électriques, Pays du Mont-Blanc</span></h2>
+      <div id="velo-list"></div>
+    </div>
+    <p class="note">Disponibilité en direct (flux GBFS MontenVélo). Location sur <a href="https://montenvelo.fr" target="_blank" rel="noopener">montenvelo.fr</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Données ouvertes : <a href="https://www.data.gouv.fr/datasets/horaires-sncf" target="_blank" rel="noopener">SNCF (ODbL)</a> · <a href="https://www.data.gouv.fr/datasets/reseau-interurbain-cars-region-haute-savoie-74" target="_blank" rel="noopener">Région AURA — Cars Région 74</a> · <a href="https://montenvelo.fr" target="_blank" rel="noopener">MontenVélo / CCPMB</a>. Site non officiel, sans lien avec la SNCF, la Région ou la CCPMB.</p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
