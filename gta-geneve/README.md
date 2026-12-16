@@ -19,6 +19,7 @@ Au lancement, le jeu charge la vraie carte de Genève depuis Overpass (instance 
 | K | laver la voiture au bord du Rhône (interdit le dimanche...) |
 | J | commettre une infraction administrative douteuse (tonte du dimanche, chasse d'eau après 22h...) |
 | C | changer de fond de plan (OSM, carte nationale swisstopo, orthophoto swisstopo, orthophoto SITG, aucun) |
+| V | basculer entre vue 2D (carte) et vue 3D (derrière le personnage ou la voiture, molette = zoom caméra) |
 | P | pause |
 | Molette | zoom |
 | Espace | frein à main |
@@ -27,6 +28,7 @@ Au lancement, le jeu charge la vraie carte de Genève depuis Overpass (instance 
 
 - **Carte réelle** : routes OSM à jour (bbox 46.18–46.215 N / 6.12–6.18 E), Rhône, Arve, Léman, parcs, noms de rues.
 - **Fonds de plan officiels** : plan OSM, Carte nationale swisstopo (WMTS 3857), SWISSIMAGE swisstopo, orthophoto SITG (WMS ge.ch).
+- **Vue 3D** (touche V) : Three.js, caméra à la troisième personne, routes en volume et bâtiments de Genève extrudés depuis OpenStreetMap, eau et parcs, véhicules et piétons modélisés. Repli automatique sur la 2D si Three.js ne charge pas.
 - **TPG** : bus et trams circulent, marquent des arrêts ; mission chauffeur intérimaire.
 - **Migros** : livraison Migros Online (missions), courses au Comptoir, Denner, kiosques, cafés, HUG, déchèterie, animalerie, piscine des Vernets, gare Cornavin.
 - **Lois suisses** : chaque infraction affiche la loi, sa référence et une **amende d'ordre** (institution typiquement genevoise). Étoiles de recherche 1 à 6, police qui te traque par le réseau routier, interpellation si tu t'arrêtes.

@@ -153,6 +153,7 @@ GTA.loadOSM = async function () {
   const bb = `(${b.s},${b.w},${b.n},${b.e})`;
   const qRoads = `[out:json][timeout:60];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)$"]${bb};);out geom qt;`;
   const qPois = `[out:json][timeout:60];(node["highway"="bus_stop"]${bb};node["railway"="tram_stop"]${bb};node["shop"~"^(supermarket|convenience|kiosk|department_store|alcohol|beverages)$"]["name"]${bb};node["amenity"~"^(police|fuel|hospital|pharmacy|cafe)$"]["name"]${bb};);out center qt;`;
+  const qBld = `[out:json][timeout:60];(way["building"]${bb};);out geom qt;`;
 
   const query = async (q) => {
     const res = await fetch(GTA.OVERPASS + '?data=' + encodeURIComponent(q));
@@ -160,7 +161,7 @@ GTA.loadOSM = async function () {
     return res.json();
   };
 
-  const [roadsR, poisR] = await Promise.allSettled([query(qRoads), query(qPois)]);
+  const [roadsR, poisR, bldR] = await Promise.allSettled([query(qRoads), query(qPois), query(qBld)]);
   const g = new GTA.Graph();
 
   if (roadsR.status === 'fulfilled' && roadsR.value.elements && roadsR.value.elements.length > 50) {
@@ -214,7 +215,19 @@ GTA.loadOSM = async function () {
       pois.push({ nom: t.name, type: type, lon: lon, lat: lat });
     }
   }
-  return { graph: g, pois: pois };
+  const buildings = [];
+  if (bldR.status === 'fulfilled' && bldR.value.elements) {
+    for (const w of bldR.value.elements) {
+      if (!w.geometry || w.geometry.length < 3) continue;
+      const pts = w.geometry.map(p => GTA.toWorld(p.lon, p.lat));
+      const t = w.tags || {};
+      let h = parseFloat(t.height);
+      if (!h && t['building:levels']) h = parseFloat(t['building:levels']) * 3;
+      if (!h || h < 3) h = 5 + Math.random() * 12;
+      buildings.push({ pts: pts, h: Math.min(h, 60) });
+    }
+  }
+  return { graph: g, pois: pois, buildings: buildings };
 };
 
 GTA.TileLayer = function (layerDef) {

@@ -12,6 +12,13 @@ html, body {
   display: block;
 }
 
+#game3d {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 1;
+}
+
 #hud {
   position: fixed;
   top: 12px;

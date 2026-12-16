@@ -117,7 +117,7 @@ window.GTA = window.GTA || {};
   GTA.tryInteract = function () {
     const pl = S.player;
     if (pl.mode === 'foot') {
-      const v = GTA.nearestVehicle(pl, 3.5);
+      const v = GTA.nearestVehicle(pl, 6);
       if (v) { GTA.enterVehicle(v); return; }
       for (const poi of S.pois) {
         if (GTA.dist(pl, GTA.poiWorld(poi)) < 14) { GTA.poiAction(poi); return; }
